@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>选片室 · 光影编导 · CineCraft</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1550px;padding:0 4vw 50px;background:#151617;color:#f5f3e9;font:15px/1.65 "Microsoft YaHei",sans-serif}
+header,.line,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #38393a;padding:22px 0;font:700 15px Arial;letter-spacing:2px}header b{color:#d8fa78}
+h1{font-size:clamp(29px,3vw,46px);margin:32px 0 16px;letter-spacing:-1px}
+small,p{color:#b5b6b5;letter-spacing:0;font:14px/1.7 "Microsoft YaHei",sans-serif}
+button,select,textarea{background:#252629;color:inherit;border:1px solid #44464a;border-radius:8px;padding:10px 15px;font:inherit;cursor:pointer}
+button:hover,select:hover{border-color:#d8fa78}button:focus-visible,select:focus-visible{outline:3px solid #d8fa78}
+nav{justify-content:flex-start;gap:8px;margin:0 0 26px}nav button{padding:6px 13px;border-radius:22px;font-size:14px}
+.active,.primary{background:#d8fa78;color:#171a10;border-color:#d8fa78;font-weight:700}
+main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+article{background:#202123;border-radius:14px;overflow:hidden;border:1px solid #343639}
+article.chosen{border-color:#d8fa78}section{padding:17px}h2{margin:0;font-size:22px}
+.frame{display:block;padding:0;position:relative;width:100%;border:0;border-radius:0;background:#111}
+canvas{display:block;width:100%;aspect-ratio:16/9}.frame span{position:absolute;bottom:9px;right:10px;background:#111c;color:white;padding:3px 9px;border-radius:5px;font-size:12px}
+.frame i{position:absolute;bottom:0;left:0;background:#d8fa78;height:3px}
+summary{cursor:pointer;color:#d8fa78;margin:12px 0}article .pick{width:100%;margin-top:8px}
+aside{padding:22px;border:1px solid #57594e;border-radius:14px;margin:22px 0;background:#1d1f1b}
+textarea{width:100%;cursor:text;margin:14px 0;resize:vertical}#answers{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+@media(max-width:850px){main{grid-template-columns:1fr}body{max-width:630px}}
+</style>
+<header><div><b>◩</b> CINECRAFT</div><small>选片室　/　12 个领域 · 36 种风格</small></header>
+<div class="line"><h1>想要怎样的开场？</h1><button id="play">▶ 同步播放三组</button></div>
+<nav aria-label="影片领域"></nav>
+<main></main>
+<aside hidden>
+<div class="line"><h2 id="question"></h2><button id="back">上一步</button></div>
+<div id="answers"></div>
+<div id="result" hidden>
+<textarea rows="4" aria-label="可编辑的导演简报"></textarea>
+<div class="line"><button id="copy" class="primary">复制简报</button><small id="status" role="status">复制后粘贴回对话，继续制作。</small></div>
+</div></aside>
+<p>每段 4 秒，点击画面播放或暂停。画面为原创无声动态分镜，人物、数据与界面均为示意。展开镜头配方可看声音建议。</p>
+<script>
+const groups = [["纪录片与城市","观察纪实，环境声带路","人物口述，记忆串场","诗意散文，光影慢切"],["体育与球队","看台群像，先听人声","赛事高燃，攻防快切","赛季回望，年份推进"],["比赛与软件演示","实测答辩，录屏先展示结果","场景叙事，从使用困境切入","极简发布，界面细节特写"],["产品与商业广告","微距质感，材质掠光","生活方式，真实使用","图形动效，拆解卖点"],["科研与论文","证据导向，关键图表开场","机制动画，逐层展开","问题驱动，现象引题"],["教学与科普","板书推演，边讲边画","生活类比，物件演示","空间剖面，内部运作"],["故事与动画","手绘日常，细微表演","剪纸寓言，分层布景","立体奇幻，空间运镜"],["短视频与口播","结论先行，大字点题","悬念反转，延迟揭晓","访谈精剪，保留呼吸"],["主播与数字人","新闻播报，稳定中景","亲切讲师，图文同屏","虚拟主持，场景切换"],["音乐与 MV","歌词排版，逐句显现","节拍视觉，声画联动","叙事 MV，副歌转折"],["品牌与 Logo","几何构成，线条汇合","材质显影，反光扫过","手写笔触，逐笔落下"],["影视感宣传片","悬疑预告，碎片线索","史诗群像，大景推进","克制写实，长镜头观察"]]
+const recipes = `沿街平移，前景行人掠过，楼群缓移|保留脚步和街声|跟随行人/观察街区
+半身侧光，缓慢推近，留一次停顿|让呼吸留在句间|当事人自述/旁观者回忆
+远山叠影，日轮缓落，近景错速移动|风声渐入，留长尾|以光线串联/以地点串联
+低机位看台，围巾随人浪抬高|先听领唱，再入合唱|一名球迷入场/全场合唱开场
+斜线追球，触球后切到球门|触球重音后接欢呼|立即揭晓结果/副歌揭晓结果
+年份跳切，时间轴依次点亮|广播录音串场|按年份推进/从决赛倒叙
+先展示输出，再用指针定位证据|鼠标轻响，解说让位于结果|结果先行/连续操作
+任务积压，聚焦一个待办，再逐项解决|提示音由密到疏|使用者困境/团队协作
+界面从下方浮入，镜头对准核心控件|短促确认音|单功能特写/操作路径
+镜头贴近表盘，窄光扫过细密刻度|轻微金属摩擦|突出材质/突出结构
+窗影横移，杯口蒸汽升起|室内底噪与杯碟声|清晨独处/朋友相聚
+部件分离，展示层次，再收拢|每次到位加轻响|结构拆解/功能对比
+从零展开两组柱形，最后标注差异|数字出现时停顿|面向同行/面向公众
+信号沿节点传播，逐段点亮路径|节点接力音|追踪单个信号/展示整体网络
+粒子绕开障碍，停在异常处发问|提问后短暂留白|反常现象/实际难题
+直角三角形逐边画出，最后出现关系式|粉笔声跟线条|完整推导/只讲直觉
+小球摆动，跟踪弧线与最高点|过最低点时加节拍|先演示再解释/先预测再验证
+地层切面逐层露出，标出核心位置|低音逐层加深|从外向内/从核心向外
+小猫眨眼，尾巴缓摆，停在窗边|房间底噪和轻微呼噜|角色视角/旁观视角
+前景树影错开，纸月从山后升起|纸张翻动声|寓言旁白/默剧
+星门由远及近，穿过多层光环|低频渐强|主观穿越/远观奇景
+结论大字弹入，关键词二次强调|落字重音|先给答案/先给数字
+遮罩打开，问号切为答案|揭晓前抽掉音乐|线索引导/一句提问
+访谈中景切近景，字幕随语句更新|保留自然停顿|原话开场/先交代人物
+主播居中，新闻条横向展开|短片头接清晰干声|快讯/深度解读
+讲师靠左，图解在右侧逐步展开|语句停顿对应图形|边讲边画/先给全图
+主持人前景稳定，环形演播室转动|空间提示音|固定演播室/场景切换
+逐字点亮短句，留出尾拍|跟随人声起音|逐字/逐句
+频谱随模拟鼓点扩张回落|按鼓点剪切|鼓点驱动/旋律驱动
+远处灯火驶近，地平线始终稳定|副歌展开声场|公路旅程/人物回忆
+三块几何形向中心聚合，末尾定格|合拢时短促落音|标志自身/行业符号
+金属字标上掠过窄光，再回暗部|玻璃泛音|冷银/暖金
+沿曲线逐笔写出标记，末端落点|笔尖摩擦与落点|自由连笔/逐笔停顿
+暗廊尽头门缝逐渐打开，剪影闪现|低频脉冲后留白|只留线索/最后揭晓
+远景山脊上人群依次显现，镜头拉远|低鼓铺底，合唱渐起|人物接力/地点切换
+固定长镜，人物缓慢走过窗前|保留现场声|观察人物/观察空间`.split('\n').map(row=>row.split('|'))
+const tau=2*Math.PI
+function paint(c,id,t){
+ const g=c.getContext('2d'), wave=Math.sin(t*tau), ease=1-(1-t)**4
+ const paper='#f9eed5',ink='#13242a',red='#f75536',lime='#d5f677',gold='#ffc575'
+ function gradient(x,y,u,v,...colors){
+  const fill=g.createLinearGradient(x,y,u,v)
+  colors.forEach((color,i)=>fill.addColorStop(i/(colors.length-1),color))
+  return fill
+ }
+ function rect(x,y,w,h,color){g.fillStyle=color;g.fillRect(x,y,w,h)}
+ function sky(a,b){rect(0,0,640,360,gradient(0,0,0,360,a,b))}
+ function circle(x,y,r,color){g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,tau);g.fill()}
+ function path(points,color,width=0){
+  g.beginPath()
+  for(const [x,y] of points)g.lineTo(x,y)
+  if(width){g.strokeStyle=color;g.lineWidth=width;g.stroke()}
+  else{g.fillStyle=color;g.fill()}
+ }
+ function label(str,x,y,size,color=paper,font='Arial'){
+  g.fillStyle=color;g.textAlign='center';g.font='bold '+size+'px '+font;g.fillText(str,x,y)
+ }
+ function ridge(y,color,shift){
+  const points=[[0,360]]
+  for(let x=0;x<=650;x+=10)points.push([x,y+32*Math.sin((x+shift)/90)+15*Math.sin((x+shift)/34)])
+  path([...points,[640,360]],color)
+ }
+ function figure(x,y,s,color=ink){
+  circle(x,y-66*s,12*s,color)
+  path([[x-19*s,y],[x-13*s,y-49*s],[x,y-57*s],[x+13*s,y-49*s],[x+19*s,y]],color)
+ }
+ function host(x,scale){
+  g.save();g.translate(x,369);g.scale(scale,scale)
+  circle(0,-189,62,'#21232e');rect(-23,-164,46,64,'#d38a65')
+  path([[-116,0],[-93,-98],[0,-125],[93,-98],[116,0]],'#35465d')
+  path([[-32,-118],[0,-42],[32,-118]],paper)
+  circle(0,-182,52,'#f0b78d');path([[-55,-181],[-45,-218],[-12,-240],[48,-219],[56,-179],[28,-207]],'#21232e')
+  for(const dx of [-20,20])circle(dx,-181,3,ink)
+  rect(-9,-158,18,2+5*Math.abs(Math.sin(28*t)),ink);g.restore()
+ }
+ function bars(x,y,s){
+  for(let i=0;i<4;i++)for(let k=0;k<2;k++){
+   const h=(45+i*26+k*36)*s*ease
+   rect(x+(i*83+k*31)*s,y-h,26*s,h,k?'#e57948':'#277b78')
+  }
+  rect(x-12,y,340*s,2,ink)
+ }
+ g.save()
+ sky('#203549','#09101d')
+ switch(id){
+ case 0:
+  sky('#9bb7bb','#ffdb9b');circle(495,91,49,paper)
+  for(let j=0;j<2;j++)for(let i=0;i<14;i++){
+   const x=72*i-t*(60+j*160),y=105+j*88+49*Math.cos(i*8+j)
+   rect(x,y,69,360,j?ink:'#627d82')
+   for(let k=0;k<5;k++)rect(x+9,y+12+24*k,43,6,k%3?'#ffffff28':gold)
+  }
+  rect(0,300,640,60,'#344145');figure(40+t*505,335,1.7,'#091519');break
+ case 1:case 23:case 24:case 25:case 26:
+  sky(['#ac6746','#243137','#255b96','#fff1d3','#443583'][[1,23,24,25,26].indexOf(id)],id===25?paper:ink)
+  if(id===1||id===23)for(let i=0;i<7;i++)rect(20+i*35,0,20,360,'#ffd99044')
+  if(id===26)for(let i=0;i<10;i++){circle(320+wave*35,185,310-i*25,'#90eaff');circle(320+wave*35,185,308-i*25,'#36266a')}
+  host(id===25?148:id===1?420:320,id===1?1.18+t*.24:id===23&&t>.5?1.42:1.13)
+  if(id===1)label('“ 那年夏天 ”',170,177,31)
+  if(id===23)label(t<.5?'我还记得那天':'天刚刚亮',320,310,27)
+  if(id===24){rect(0,266,550*ease,53,'#c3293f');label('现场连线',130,302,28)}
+  if(id===25)bars(290,255,.92)
+  break
+ case 2:case 19:case 34:
+  sky(id===19?'#26425c':'#bb654c','#ffde9e')
+  circle(410,id===19?220-ease*135:92+90*t,69,paper)
+  ridge(182,'#b26952',t*24);ridge(243,'#603e44',95+t*48);ridge(304,ink,t*104)
+  if(id===19)for(let i=0;i<6;i++){let x=i*82-85*t;path([[x,70+i%2*65],[x-60,326],[x+60,326]],ink)}
+  if(id===34){rect(0,280,640,90,ink);for(let i=-3;i<=3;i++)if(t>Math.abs(i)*.09)figure(320+i*(85-t*24),285,(1.7-.6*t)*(1-.13*Math.abs(i)))}
+  break
+ case 3:
+  sky('#dd5731','#631c2a')
+  for(let j=0;j<4;j++)for(let i=0;i<10;i++){
+   const x=i*78-20+j%2*32,y=146+j*80,h=y-95+15*Math.sin(i+9*t)
+   figure(x,y,1,j%2?ink:'#301c20')
+   path([[x-30,h],[x,y-30],[x+30,h]],ink,8);rect(x-34,h-10,68,14,paper);rect(x-32,h-7,64,8,red)
+  }break
+ case 4:
+  sky('#226e56','#103a32')
+  for(let i=0;i<8;i++)rect(i*100-100*t,0,50,360,'#ffffff0a')
+  if(t>.46){rect(401,49,232,245,paper);rect(408,56,232,238,ink);for(let i=0;i<10;i++)rect(410+i*25,56,1,238,'#fff6')}
+  g.translate(52+535*t,300-196*Math.sin(Math.PI*t));g.rotate(18*t)
+  circle(0,0,43,paper);for(let i=0;i<5;i++){g.rotate(tau/5);circle(30,0,9,ink)}circle(0,0,13,ink);break
+ case 5:
+  sky('#efe2be','#ceb899');label(2022+Math.floor(4*t),320,200,132,ink)
+  rect(0,250,640,2,ink);for(let i=0;i<40;i++)rect(20*i-t*100,250,2,i%5?13:30,ink);circle(320,250,11,red);break
+ case 6:case 7:case 8:
+  sky(id===7?'#ca6744':'#5167b7','#181937')
+  g.translate(0,id===8?150*(1-ease):0);rect(93,52,454,254,paper);rect(93,52,454,32,ink)
+  for(let i=0;i<3;i++)circle(114+i*15,68,4,[red,gold,lime][i])
+  if(id===6){bars(143,272,.91);label('完成',465,141,25,ink);g.translate(510-t*160,260-75*t);path([[0,0],[34,17],[13,20],[4,37]],ink)}
+  if(id===7)for(let i=0;i<4;i++){rect(134,110+44*i,25,25,t*5>i+1?'#208477':red);rect(184,117+44*i,285-i*30,10,ink)}
+  if(id===8){label('专注模式',320,159,32,ink);rect(242,185,156,66,ink);circle(277+85*Math.min(1,t*2),218,25,lime)}
+  break
+ case 9:case 31:{
+  const x=820*t-140,metal=gradient(x-195,0,x+178,100,'#525563','#a39b8e','#fff8e4','#787775','#373843')
+  if(id===31){label('ORA',320,232,156,metal,'Georgia');break}
+  circle(320,289,256,metal);circle(320,289,235,'#191a1b');g.translate(320,289);g.rotate(.2*t)
+  for(let i=0;i<90;i++){g.rotate(tau/90);rect(-2,-222,4,i%5?14:40,metal)}
+  g.rotate(-1+2*t);rect(-3,-166,6,192,gold);circle(0,0,12,paper);break}
+ case 10:
+  sky('#f7dea3','#cc8453')
+  for(let i=0;i<6;i++)path([[100*i+t*50,0],[100*i-140+t*50,360]],'#77402f40',34)
+  rect(0,280,640,80,'#754134');circle(399,216,48,paper);circle(399,216,34,'#b77144');rect(231,152,162,130,paper)
+  for(let i=0;i<4;i++)circle(270+i*24+wave*9,146-((t*120+i*30)%110),14,'#fff6');break
+ case 11:
+  sky('#c8e0fa','#8066d5')
+  for(let i=2;i>=0;i--){let y=89+i*(20+66*Math.sin(Math.PI*t));path([[170,y],[320,y-72],[470,y],[320,y+72]],[paper,lime,ink][i])}break
+ case 12:sky(paper,'#efe4ca');bars(133,293,1.09);if(t>.6)label('Δ',439,71,26,red);break
+ case 13:
+  for(let i=0;i<5;i++){let x=80+i*120,y=i%2?236:110;if(i<4)path([[x,y],[x+120,346-y]],'#89adba',3);circle(x,y,34,4.8*t>=i?lime:'#425472');circle(x,y,14,ink)}break
+ case 14:
+  circle(315,180,75,red)
+  for(let i=0;i<140;i++){let x=(i*47+600*t)%640;circle(x,180+(i%2?1:-1)*(7+i%54+81*Math.exp(-(((x-315)/96)**2))),2,paper)}
+  if(t>.48)label('?',315,209,78);break
+ case 15:
+  sky('#234d46','#162f2a')
+  path([[151,265],[151,69],[470,265],[151,265]].slice(0,2+Math.floor(t*4)),paper,5)
+  if(t>.58)label('a² + b² = c²',392,104,41,gold,'Georgia');break
+ case 16:
+  sky(paper,'#e1d0b4');g.translate(320,51);g.rotate(.85*Math.cos(t*tau));rect(-2,0,4,222,ink);circle(0,223,37,red);circle(0,0,9,ink);break
+ case 17:
+  for(let i=0;i<5;i++)if(t>i*.13||!i)circle(320,180,161-32*i,['#508eb8','#bc5238','#f88232','#ffc850',paper][i]);break
+ case 18:
+  sky('#e09569','#ffdda6');rect(0,292,640,68,'#8d4935')
+  path([[354,269],[448,267],[484+wave*24,196],[460+wave*34,148]],ink,24)
+  circle(315,231,74,ink);path([[238,164],[247,59],[318,102],[388,52],[395,169]],ink);circle(317,148,79,ink)
+  for(let x of [283,349])rect(x-8,139,16,Math.abs(t-.5)<.04?2:15,gold);break
+ case 20:
+  g.translate(320,180)
+  for(let i=0;i<80;i++){
+   let angle=i*2.4,r=20+((i*37+260*t)%365)
+   circle(r*Math.cos(angle),r*Math.sin(angle),1+r/140,paper)
+  }
+  for(let i=0;i<7;i++){
+   const r=12+360*(((i+4*t)%7)/7)**2
+   g.strokeStyle=i%2?'#9878fd':'#67edf3';g.lineWidth=1+r/42
+   g.beginPath();g.arc(0,0,r,0,tau);g.stroke()
+  }
+  break
+ case 21:case 22:
+  sky(id===21?lime:'#654acb',id===21?'#a0c73f':'#321864')
+  if(id===21)label('先看结果',320,222,48+47*ease+4*wave,ink)
+  else{label(t<.55?'?':'答案',320,225,105);rect(0,0,302*(1-t),360,ink);rect(338+302*t,0,303,360,ink)}break
+ case 27:
+  for(let i=0;i<6;i++)label('等风吹过山海'[i],130+i*76,207,61,t*7>i?gold:'#546372','serif');break
+ case 28:
+  for(let i=0;i<55;i++){let h=8+105*Math.abs(Math.sin(i*.38+t*12))*(.4+.6*Math.abs(Math.cos(t*25)));rect(48+10*i,180-h,6,2*h,i%3?lime:gold)}break
+ case 29:
+  sky('#2f205d','#fa774d');circle(320,153,70,gold);ridge(181,ink,0);rect(0,183,640,177,ink)
+  path([[312,183],[100,360],[540,360],[328,183]],'#514459')
+  for(let i=0;i<6;i++){let z=((t*3+i)%6)/6;rect(320-5*z,183+179*z*z,10*z,26*z,paper)}
+  for(let d of [-1,1])circle(320+d*(16+170*t*t),186+130*t*t,3+14*t,gold);break
+ case 30:
+  for(let i=-1;i<=1;i++){g.save();g.translate(320+i*(69+160*(1-ease)),180);g.transform(1,0,-.3,1,0,0);rect(-27,-79,54,158,[paper,gold,lime][i+1]);g.restore()}break
+ case 32:
+  sky(paper,'#ddc99f');g.lineCap='round';g.setLineDash([1200*t,1500]);g.strokeStyle=ink;g.lineWidth=11;g.beginPath();g.moveTo(122,246);g.bezierCurveTo(432,-223,200,381,174,235);g.bezierCurveTo(156,138,365,110,292,211);g.bezierCurveTo(257,267,423,149,507,167);g.stroke();if(t>.7)circle(514,173,8,red);break
+ case 33:
+  sky('#030605','#241314');path([[299,246],[341,246],[620,360],[10,360]],'#ae5331');rect(290,39,7+53*t,210,gold);if(t>.51)figure(312,251,1.5);break
+ case 35:
+  sky('#a1a7a0','#dcc59e');ridge(240,'#798588',20);figure(56+t*538,332+3*Math.sin(24*t),2.9)
+  for(let x of [0,202,422,625])rect(x,0,16,360,ink);rect(0,322,640,38,ink);break
+ }
+ g.restore()
+}
+const find=selector=>document.querySelector(selector)
+let group=0, cards=[],selected=-1,answers=[]
+const styles=groups.flatMap(row=>row.slice(1,4).map(value=>value.split('，')))
+const panel=find('aside')
+function button(text,action){
+ const el=document.createElement('button')
+ el.textContent=text;el.onclick=action
+ return el
+}
+function display(card){
+ paint(card.canvas,card.id,card.time/4000)
+ card.caption.textContent=card.running?'Ⅱ 暂停':'▶ 播放'
+ card.progress.style.width=card.time/40+'%'
+}
+function syncLabel(){find('#play').textContent=cards.every(card=>card.running)?'Ⅱ 全部暂停':'▶ 同步播放三组'}
+function show(index){
+ group=index
+ location.hash='g'+(group+1)
+ panel.hidden=true
+ find('main').replaceChildren()
+ cards=[]
+ Array.from(find('nav').children).forEach((tab,i)=>tab.classList.toggle('active',i===index))
+ for(let id=index*3;id<index*3+3;id++){
+  const [name,description]=styles[id]
+  const [direction,sound]=recipes[id]
+  const article=document.createElement('article')
+  article.innerHTML='<button class="frame" aria-label="'+name+' 播放或暂停"><canvas width="640" height="360"></canvas><span></span><i></i></button><section><div class="line"><h2>'+name+'</h2><small>'+description+'</small></div><details><summary>镜头配方</summary><p>'+direction+'</p><p>声音建议 · '+sound+'</p></details></section>'
+  const card={id,article,canvas:article.querySelector('canvas'),time:2360,running:false,caption:article.querySelector('span'),progress:article.querySelector('i')}
+  article.querySelector('.frame').onclick=()=>{
+   card.running=!card.running
+   if(!card.started){card.time=0;card.started=true}
+   display(card);syncLabel()
+  }
+  const pick=button('选择'+name,()=>{
+   selected=id;answers=[]
+   cards.forEach(other=>{other.article.classList.toggle('chosen',other===card);other.running=false;display(other)})
+   syncLabel();ask();panel.scrollIntoView({block:'nearest'})
+  })
+  pick.className='pick'
+  article.querySelector('section').append(pick)
+  find('main').append(article)
+  cards.push(card);display(card)
+ }
+ syncLabel()
+}
+function ask(){
+ panel.hidden=false
+ const [direction,sound,branches]=recipes[selected]
+ const stage=answers.length
+ const name=styles[selected][0]
+ find('#question').textContent=name+' · '+['想突出哪一面？','声音怎么处理？','要借用另一种风格吗？','导演简报'][stage]
+ const area=find('#answers')
+ area.replaceChildren()
+ find('#result').hidden=stage!==3
+ const choose=value=>{answers.push(value);ask()}
+ if(stage===0||stage===1){
+  const options=stage===0?branches.split('/'):[sound,'只留现场声','全片无声']
+  for(const option of [...options,'交给导演'])area.append(button(option,()=>choose(option)))
+ }else if(stage===2){
+  area.append(button('只用主风格',()=>choose('')))
+  const select=document.createElement('select')
+  select.setAttribute('aria-label','辅助风格')
+  styles.forEach(([title],i)=>{if(i!==selected)select.add(new Option(groups[Math.floor(i/3)][0]+' · '+title,i))})
+  area.append(select,button('加入辅助风格',()=>choose(styles[select.value][0]+'（借用'+recipes[select.value][0]+'）')))
+ }else{
+  find('#status').textContent='复制后粘贴回对话，继续制作。'
+  find('textarea').value=[groups[group][0]+'，主风格选'+name+'。','叙事重点选'+answers[0]+'。镜头参考：'+direction+'。',answers[2]?'辅助风格：'+answers[2]+'。':'','声音：'+answers[1]+'。请沿用已确认的素材和交付要求。'].filter(Boolean).join('\n')
+ }
+}
+find('#back').onclick=()=>{
+ if(answers.length){answers.pop();ask()}
+ else{panel.hidden=true;cards.forEach(card=>card.article.classList.remove('chosen'))}
+}
+find('#copy').onclick=async()=>{
+ const box=find('textarea')
+ box.select()
+ let ok=true
+ try{await navigator.clipboard.writeText(box.value)}catch{ok=document.execCommand('copy')}
+ find('#status').textContent=ok?'已复制，请粘贴回对话。':'已选中简报，请手动复制。'
+}
+find('#play').onclick=()=>{
+ const start=!cards.every(card=>card.running)
+ for(const card of cards){
+  if(start){card.time=0;card.started=true}
+  card.running=start;display(card)
+ }
+ syncLabel()
+}
+groups.forEach(([name],i)=>find('nav').append(button(name,()=>show(i))))
+function navigate(){
+ const match=location.hash.match(/^#g([1-9]|1[012])$/)
+ const index=match?Number(match[1])-1:0
+ if(!cards.length||group!==index)show(index)
+}
+window.onhashchange=navigate
+navigate()
+let previous=performance.now()
+function tick(now){
+ for(const card of cards)if(card.running){
+  card.time=(card.time+Math.min(100,now-previous))%4000
+  display(card)
+ }
+ previous=now
+ requestAnimationFrame(tick)
+}
+requestAnimationFrame(tick)
+</script></html>

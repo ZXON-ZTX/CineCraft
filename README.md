@@ -1,0 +1,65 @@
+# 光影编导 · CineCraft
+
+**AI 视频创作与智能导演工作室**
+
+> 以代码绘光影，以镜头讲故事。
+
+给出一个题材，CineCraft 会提出三种开场。你可以对比镜头节奏，选定叙事视角和声音，再让 AI 助手把选择写进分镜、制作代码动画或分析参考片。
+
+[下载离线选片室](https://github.com/ZXON-ZTX/CineCraft/raw/refs/heads/main/resources/style-gallery.html) · [查看技能入口](SKILL.md) · [下载完整技能](https://github.com/ZXON-ZTX/CineCraft/archive/refs/heads/main.zip)
+
+![36 种动态分镜的代表画面](resources/style-preview.png)
+
+## 先试一次选片
+
+用浏览器打开下载的 HTML 文件。选片室内置 12 个领域、36 段原创无声动态分镜，每段 4 秒。点「同步播放三组」对比开场，展开镜头配方查看运镜和声音建议。选好主风格后，还可以借用另一个领域的镜头手法。
+
+复制简报，粘贴到助手对话里。例如
+
+> 用 CineCraft 做一条 10 秒的《末班地铁》。以克制写实为主，借用诗意散文的光影。镜头跟着最后一班车缓慢横移，车尾离开后停在站台，保留雨声，不加旁白。
+
+也可以直接在对话里选。助手会沿用已有要求，只追问影响成片的选择。详见[分层提问手册](references/14-style-interview.md)。
+
+## 安装
+
+在终端运行下列命令，任选一种。已下载完整压缩包时，也可以解压后将包含 SKILL.md 的目录改名为 cinecraft，放入对应的技能目录。
+
+### Codex
+
+~~~sh
+git clone https://github.com/ZXON-ZTX/CineCraft.git ~/.codex/skills/cinecraft
+~~~
+
+### Claude Code
+
+~~~sh
+git clone https://github.com/ZXON-ZTX/CineCraft.git ~/.claude/skills/cinecraft
+~~~
+
+Windows PowerShell 用户可将目标路径写成 "$env:USERPROFILE\.codex\skills\cinecraft" 或 "$env:USERPROFILE\.claude\skills\cinecraft"。重新打开助手会话后，用技能名 cinecraft 调用。
+
+## 制作与分析
+
+| 想做什么 | 入口与依赖 |
+|---|---|
+| 选择风格 | [离线选片室](resources/style-gallery.html)，现代浏览器即可运行 |
+| 检索工具 | Python 3 标准库，支持分类、星数及历史评级筛选 |
+| 拆解参考片 | Python 3、FFmpeg 和 ffprobe，输出故事板、逐镜关键帧、JSON 清单与 VIDEO.md 骨架 |
+| 生成代码动画 | 助手按题材选择 Canvas、Remotion、HyperFrames、Manim 或 Three.js 等路线，需另备对应渲染环境 |
+
+在技能根目录执行以下命令。Windows 可用本机的 Python 3 解释器替换 python3。
+
+~~~sh
+python3 scripts/query_skills.py --stats
+python3 scripts/query_skills.py -c promo --safe-only -n 5
+python3 scripts/reverse_video_probe.py ref.mp4 -o out/ref
+~~~
+
+请使用新的输出目录。制作方式和提示词需结合抽帧画面复核，推断的提示词只表示可行的生成方案。
+
+## 来源与许可
+
+本项目基于 [zhenbai123/GPT-code-video-skills](https://github.com/zhenbai123/GPT-code-video-skills) 改编，新增离线选片室、跨领域风格混搭、分层提问与导演简报交接。保留原项目的 [MIT 许可](LICENSE) 和[第三方声明](NOTICE)。
+
+- 逆向分析方法参考 [rea-video](https://github.com/JuneYaooo/rea-video)，随附 [Apache 2.0 许可](LICENSES/rea-video-LICENSE.txt)及[声明](LICENSES/rea-video-NOTICE.txt)。
+- [视频工具目录](https://github.com/zhuyansen/awesome-claude-video-skills)采用 2026-12-11 快照，包含 662 条索引。清单采用 CC0，各项目适用各自许可。星数、评级和[基准结果](references/00-benchmarks-and-opus-showcase.md)来自上游历史记录。基准表列出 16 项，当前索引中 15 条标记为已测。
