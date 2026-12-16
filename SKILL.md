@@ -6,6 +6,7 @@ description: >-
   (2) 使用纯代码（HTML5 Canvas / Remotion / HyperFrames / Manim / Three.js / FFmpeg）生成或渲染 2D/3D 动画、宣传片、科普解说、短视频、动效 Logo 或 MV；
   (3) 根据具体视频需求从 662 个开源 AI 视频技能中按分类、星数、技术栈与安全评级精准选型、检索或对比。
   (4) 视频开场选风格、按领域分层确认创作意图、比较开场构想或混搭风格。
+  (5) 动效复用、产品实录、Blender 写实广告、可编辑时间线、按时间码局部重拍、交付审片。
 ---
 
 # 光影编导 · CineCraft — 全景 AI 视频导演、提示词反推与 662 技能路由库
@@ -23,6 +24,15 @@ description: >-
 新片、重剪、改编、整片换风格和创意分镜，先读 [开场选风格与分层提问](./references/14-style-interview.md)。领域明确时，首轮就给三个贴合题材的开场构想，推荐项放在第一位。等用户选后，顺着答案逐层确定叙事重点、节奏和声音，每次只问一个关键问题。已明确的选择直接沿用，用户授权自行决定时简述方案后继续。把选择带入分镜与审片。
 
 只查工具、拆片分析、反推提示词或局部修订时直接进入对应流程。仅讨论风格时交付选择方案。
+
+### 确认后的自动选词（助手执行）
+
+**触发点**：对话中用户已选风格并确定要做的内容，或用户粘贴了已确认的导演简报。已有明确指令、续作沿用已选方案、授权代选也算确认，无须重复询问。仅打开选片室、预选、普通草稿或等待超时都不构成确认。需求尚未确定时先完成必要提问，不加载制作指令。仅做检索或拆片时按原 A/B 路线执行。
+
+1. 确认成立后，助手立即读取[简报字段与工作流](references/15-motion-and-edit.md)，将用户确认的内容和约束转为项目内的 brief.json。已粘贴的确认版选片室简报可直接保存为 brief.txt 代替 JSON；有追加要求或冲突时以当前对话为准，重新生成 JSON。无需用户手写文件、指定编号或手动执行命令。
+2. 在技能目录执行 `python -X utf8 scripts/select_prompts.py <项目>/brief.json --stage prepare`。进入下一阶段时自动把阶段换成 plan、make、review、deliver；按需走 revise、repair、status。只做方案从 plan 开始并停在那里，局部修改从 revise 开始。每阶段只读取返回的指令正文和 read 中需要的手册，结合用户约束实际执行。相同手册在同一对话中读过即复用。若 status 为 await_confirmation，回到需要确认的选项。
+3. 根据 motion 调用[动效库](resources/motion.js)或等效实现。产品演示、动态广告及写实三维按[产品与 Blender 手册](references/16-commercial.md)做。全程动态要求覆盖所有视觉素材，静止图片只用于内部验收。需要可编辑工程或局部重拍时使用 [timeline.py](scripts/timeline.py)，导出后执行 [review_video.py](scripts/review_video.py) 和[人工审片](references/17-review.md)。
+4. 变更意图时更新简报，重新选词。只问影响结果的冲突。明确的禁用项始终优先。若默认 python 无法启动，优先使用可运行的 Python 3（包括宿主自带解释器）。工具受限时按[50 条指令](resources/motion-prompts.md)查对应阶段与标签，并如实报告实际执行范围。选中提示词不能扩大授权。
 
 > **渐进式加载原则**：不要一次性读取所有参考手册。先根据用户意图锁定对应模式（选型 → 模式 A；反推提示词/拆解参考视频 → 模式 B；纯代码直接出片 → 模式 C），再按需打开对应 `references/*.md` 或运行 `scripts/*.py`。
 
@@ -97,5 +107,5 @@ python3 scripts/reverse_video_probe.py ref.mp4 -o out/ref --tiles-start 5.0 --ti
 2. **确定性技术栈选型**：2D 动画/特效/书法排版 → `HTML5 Canvas 2D + Headless Chrome 并行渲染`；数学几何 → `Manim`；Web 组件化演示 → `Remotion` / `HyperFrames`；3D 运镜 → `Three.js / WebGL`（全帧严格由 `frame` 确定性驱动）。
 3. **编排多幕分镜表**：明确起止秒数（或反推的原片 `@帧号`）、景别运镜、特效与音画卡点。
 4. **关键帧视觉自检（强制）**：全量渲染前先抽样输出 8–12 张关键帧 PNG 并逐张看图审片，排查遮挡、字体缺失、比例穿帮与构图出框，修复通过后再全片渲染。
-5. **音画对轨**：无外部素材时用 `Python + NumPy` 程序化合成 48kHz 立体声配乐与帧同步音效（RMS 约 `-14 dBFS`，峰值 `< -0.5 dBFS`）；解说类先出 TTS 音频反推镜头时长。
-6. **并行渲染与 `ffprobe` 终验**：H.264 (`yuv420p`) + AAC (`256kbps`, `48kHz`) 封装 `+faststart` MP4，必须运行 `ffprobe` 核验全部参数达标后交付。
+5. **音画对轨**：无外部素材时用 `Python + NumPy` 程序化合成 48kHz 立体声配乐与帧同步音效（RMS 约 `-14 dBFS`，峰值 `< -0.5 dBFS`）；解说类先出 TTS 音频反推镜头时长。无声、只留原声、禁配乐等明确约束优先于上述默认值。
+6. **并行渲染与 `ffprobe` 终验**：H.264 (`yuv420p`) + AAC (`256kbps`, `48kHz`) 封装 `+faststart` MP4，必须运行 `ffprobe` 核验全部参数达标后交付。无声任务省略音轨。按确认的规格执行全片解码和审片流程。

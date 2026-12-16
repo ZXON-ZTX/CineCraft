@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CineCraft · 动效资产</title>
+<style>
+body{background:#141618;color:#f4f3e9;font:16px/1.5 system-ui;margin:4vw auto;width:92%;max-width:1140px}
+header{display:flex;align-items:center;justify-content:space-between}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px}
+canvas{width:100%;border-radius:12px}span{color:#c5e484;margin-left:1em;font-family:monospace}
+button{background:#d3fa76;color:#151515;font:inherit;padding:8px 18px;border:0;border-radius:20px}h1{font-size:24px}
+</style>
+<header><h1>CineCraft · 动效资产</h1><button>暂停</button></header>
+<p>每段两秒。每个动作结束时，下一段从相同位置和大小接手。</p>
+<main></main>
+<script src="motion.js"></script>
+<script>
+const screens = Object.entries(CineMotion.names).map(([id,title]) => {
+  const section = document.createElement("section")
+  section.innerHTML = '<canvas width="640" height="360"></canvas>' + title + '<span>' + id + '</span>'
+  document.querySelector("main").append(section)
+  return [id, section.querySelector("canvas").getContext("2d")]
+})
+function render(id, g, frame) {
+  const right = frame < 60
+  const a = right ? .28 : .72
+  const v = CineMotion.sample(id, frame % 60, 60, {x:a}, {x:1-a})
+  g.fillStyle = "#242831"
+  g.fillRect(0,0,640,360)
+  g.save()
+  g.translate(v.x*640, v.y*360)
+  g.scale(v.scale, v.scale)
+  g.lineWidth = 8
+  for (let i=2; i>=0; i--) {
+    const shift = (i-1) * (v.separation*88 + v.depth*180)
+    g.beginPath()
+    g.arc(shift, -shift*.55, 60+i*14, -Math.PI/2, Math.PI*(2*v.reveal-.5))
+    g.strokeStyle = ["#d3fa76","#7d99aa","#4c5c68"][i]
+    g.stroke()
+  }
+  if (id==="sweep") {
+    const x = v.light * 120
+    let light = g.createLinearGradient(x-60,0,x+60,0)
+    light.addColorStop(0,"#ffffff00")
+    light.addColorStop(.5,"#ffffffee")
+    light.addColorStop(1,"#ffffff00")
+    g.fillStyle = light
+    g.fill()
+  }
+  if (id==="type") {
+    g.fillStyle="#fff"
+    g.textAlign="center"
+    g.font="bold 18px Arial"
+    g.fillText("CineCraft".slice(0,Math.floor(9*v.reveal)),0,7)
+  }
+  g.restore()
+}
+let t=0, prev=performance.now(), play=true
+document.querySelector("button").onclick=e=>{
+  play=!play
+  e.target.textContent=play?"暂停":"继续"
+}
+function step(now) {
+  if(play) t+=Math.min(100,now-prev)
+  prev=now
+  for(const [id,g] of screens) render(id,g,t*.03%120)
+  requestAnimationFrame(step)
+}
+requestAnimationFrame(step)
+</script></html>

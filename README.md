@@ -20,6 +20,19 @@
 
 也可以直接在对话里选。助手会沿用已有要求，只追问影响成片的选择。详见[分层提问手册](references/14-style-interview.md)。
 
+## 确认后自动选词
+
+在对话中确定题材和风格，或在选片室点击“确认风格与需求并复制”并把简报粘贴回来。助手将简报交给[选词脚本](scripts/select_prompts.py)，从[50 条制作提示词](resources/motion-prompts.md)中选出当前步骤要用的内容。后续改风格、重拍或审片时重新匹配。离线页面无需联网，只有粘贴回来的内容会交给助手。
+
+| 需要完成的工作 | 入口 |
+|---|---|
+| 选择动作并保证前后镜头衔接 | [9 种动效预览](resources/motion-preview.html)和[调用说明](references/15-motion-and-edit.md)，下载时请同时保留同目录的 motion.js |
+| 动态产品广告、真实软件操作和材质试渲染 | [产品片与 Blender](references/16-commercial.md) |
+| 单镜头替换与缓存复用 | [时间线和重拍](references/15-motion-and-edit.md) |
+| 解码、黑屏、停帧、静音与声画复查 | [自动检查与专业审片](references/17-review.md) |
+
+制作脚本使用 Python 3 标准库。媒体检查、时间线组合需要 FFmpeg 与 ffprobe，默认在 PATH 中查找，也可将 CINECRAFT_FFMPEG_DIR 指向包含它们的目录。Blender 试渲染脚本仅在 Blender 中运行。自动检查后由助手复核创意、交互真实性和可读性。
+
 ## 安装
 
 在终端运行下列命令，任选一种。已下载完整压缩包时，也可以解压后将包含 SKILL.md 的目录改名为 cinecraft，放入对应的技能目录。

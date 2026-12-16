@@ -30,8 +30,9 @@ textarea{width:100%;cursor:text;margin:14px 0;resize:vertical}#answers{display:f
 <div class="line"><h2 id="question"></h2><button id="back">上一步</button></div>
 <div id="answers"></div>
 <div id="result" hidden>
-<textarea rows="4" aria-label="可编辑的导演简报"></textarea>
-<div class="line"><button id="copy" class="primary">复制简报</button><small id="status" role="status">复制后粘贴回对话，继续制作。</small></div>
+<label for="brief">可在简报中补充题材、时长、画幅和禁用项</label>
+<textarea id="brief" rows="7" aria-label="可编辑的导演简报" placeholder="可在这里补充题材、时长、画幅和禁用项"></textarea>
+<div class="line"><button id="copy">复制简报</button><button id="confirm" class="primary">确认风格与需求并复制</button><small id="status" role="status">复制后粘贴回对话，继续制作。</small></div>
 </div></aside>
 <p>每段 4 秒，点击画面播放或暂停。画面为原创无声动态分镜，人物、数据与界面均为示意。展开镜头配方可看声音建议。</p>
 <script>
@@ -306,7 +307,7 @@ function ask(){
   styles.forEach(([title],i)=>{if(i!==selected)select.add(new Option(groups[Math.floor(i/3)][0]+' · '+title,i))})
   area.append(select,button('加入辅助风格',()=>choose(styles[select.value][0]+'（借用'+recipes[select.value][0]+'）')))
  }else{
-  find('#status').textContent='复制后粘贴回对话，继续制作。'
+  find('#status').textContent='补充需求后确认并复制，粘贴回对话后由 CineCraft 自动选择制作提示词。'
   find('textarea').value=[groups[group][0]+'，主风格选'+name+'。','叙事重点选'+answers[0]+'。镜头参考：'+direction+'。',answers[2]?'辅助风格：'+answers[2]+'。':'','声音：'+answers[1]+'。请沿用已确认的素材和交付要求。'].filter(Boolean).join('\n')
  }
 }
@@ -314,13 +315,40 @@ find('#back').onclick=()=>{
  if(answers.length){answers.pop();ask()}
  else{panel.hidden=true;cards.forEach(card=>card.article.classList.remove('chosen'))}
 }
-find('#copy').onclick=async()=>{
+const confirmation = '已确认风格与制作需求，请由 CineCraft 按当前阶段自动选用提示词。'
+async function copyBrief(confirmed) {
  const box=find('textarea')
- box.select()
- let ok=true
- try{await navigator.clipboard.writeText(box.value)}catch{ok=document.execCommand('copy')}
- find('#status').textContent=ok?'已复制，请粘贴回对话。':'已选中简报，请手动复制。'
+ if(!box.value.trim()){
+  find('#status').textContent='请先填写导演简报。'
+  box.focus()
+  return
+ }
+ const text=confirmed ? box.value.trim()+'\n'+confirmation : box.value
+ const temp=document.createElement('textarea')
+ temp.value=text
+ temp.style.position='fixed'
+ temp.style.left='-9999px'
+ document.body.append(temp)
+ let ok=false
+ try {
+  await navigator.clipboard.writeText(text)
+  ok=true
+ } catch {
+  temp.select()
+  try { ok=document.execCommand('copy') } catch { ok=false }
+ } finally { temp.remove() }
+ if(!ok) {
+  box.select()
+  find('#status').textContent=confirmed?'手动复制并在对话中说明已确认。':'已选中简报，请手动复制。'
+  return
+ }
+ find('#status').textContent=confirmed?'已复制确认内容。粘贴回对话后启动选词。':'已复制简报，请粘贴回对话。'
 }
+find('#brief').oninput=()=>{
+ find('#status').textContent='简报已编辑，请确认最新内容。'
+}
+find('#copy').onclick=()=>copyBrief(false)
+find('#confirm').onclick=()=>copyBrief(true)
 find('#play').onclick=()=>{
  const start=!cards.every(card=>card.running)
  for(const card of cards){
