@@ -7,6 +7,7 @@ description: >-
   (3) 根据具体视频需求从 662 个开源 AI 视频技能中按分类、星数、技术栈与安全评级精准选型、检索或对比。
   (4) 视频开场选风格、按领域分层确认创作意图、比较开场构想或混搭风格。
   (5) 动效复用、产品实录、Blender 写实广告、可编辑时间线、按时间码局部重拍、交付审片。
+  制作代码视频时协调 NVIDIA nano-code2video，Blender 镜头按需选用 Blender Skills。
 ---
 
 # 光影编导 · CineCraft — 全景 AI 视频导演、提示词反推与 662 技能路由库
@@ -25,13 +26,23 @@ description: >-
 
 只查工具、拆片分析、反推提示词或局部修订时直接进入对应流程。仅讨论风格时交付选择方案。
 
+### 制作原则与专业分工
+
+**画质优先，效率其次。** CineCraft 负责创意、分镜、技术选型、时间线与最终验收。用 NVIDIA nano-code2video 改善程序化镜头的代码复用、可复现性和渲染效率。每次操作 Blender 前先参考 blender-director，再按当次工作选 Blender Skills 专项手册，试渲染、局部修改和验收也适用。已读且未变的手册可以复用。
+
+按[联合制作与画质验收](references/18-production.md)处理分工和冲突。文件数、代码量、调用次数与渲染时长都不能成为降低成片画质、删减工程或跳过复核的理由。原有选片、工具检索、拆片、实录、剪辑等入口独立可用。
+
+**代码生成视频默认优先使用八项工具**。Three.js 搭建三维场景，Anime.js 编排动画序列，Tween.js 控制缓动，Ammo.js 模拟重力、摩擦与碰撞，TSL Textures 生成程序化材质，SuperCollider 合成声音和音效，Remotion 编排视频并逐帧渲染，FFmpeg 编码、压缩和转换。按镜头需要尽可能采用。用户明确要求、现有工程兼容性、画质、成本和运行环境构成例外。
+
+**三维镜头先检索再建模**。先查项目和已授权本地缓存，再用 [SimReady 本地索引](scripts/simready.py) 检索 NVIDIA 模型，按需取单项、保留署名、验证适配。能复用就复用，缺什么补什么。自动读取 tool_plan 及[默认工具与素材工作流](references/19-code-video.md)。
+
 ### 确认后的自动选词（助手执行）
 
 **触发点**：对话中用户已选风格并确定要做的内容，或用户粘贴了已确认的导演简报。已有明确指令、续作沿用已选方案、授权代选也算确认，无须重复询问。仅打开选片室、预选、普通草稿或等待超时都不构成确认。需求尚未确定时先完成必要提问，不加载制作指令。仅做检索或拆片时按原 A/B 路线执行。
 
 1. 确认成立后，助手立即读取[简报字段与工作流](references/15-motion-and-edit.md)，将用户确认的内容和约束转为项目内的 brief.json。已粘贴的确认版选片室简报可直接保存为 brief.txt 代替 JSON；有追加要求或冲突时以当前对话为准，重新生成 JSON。无需用户手写文件、指定编号或手动执行命令。
 2. 在技能目录执行 `python -X utf8 scripts/select_prompts.py <项目>/brief.json --stage prepare`。进入下一阶段时自动把阶段换成 plan、make、review、deliver；按需走 revise、repair、status。只做方案从 plan 开始并停在那里，局部修改从 revise 开始。每阶段只读取返回的指令正文和 read 中需要的手册，结合用户约束实际执行。相同手册在同一对话中读过即复用。若 status 为 await_confirmation，回到需要确认的选项。
-3. 根据 motion 调用[动效库](resources/motion.js)或等效实现。产品演示、动态广告及写实三维按[产品与 Blender 手册](references/16-commercial.md)做。全程动态要求覆盖所有视觉素材，静止图片只用于内部验收。需要可编辑工程或局部重拍时使用 [timeline.py](scripts/timeline.py)，导出后执行 [review_video.py](scripts/review_video.py) 和[人工审片](references/17-review.md)。
+3. 若返回 production，按顺序查阅 production.read 的本机手册，按联合制作手册处理 missing。根据 motion 调用[动效库](resources/motion.js)或等效实现。产品演示、动态广告及写实三维按[产品与 Blender 手册](references/16-commercial.md)做。全程动态要求覆盖所有视觉素材，静止图片只用于内部验收。需要可编辑工程或局部重拍时使用 [timeline.py](scripts/timeline.py)，导出后执行 [review_video.py](scripts/review_video.py) 和[人工审片](references/17-review.md)。
 4. 变更意图时更新简报，重新选词。只问影响结果的冲突。明确的禁用项始终优先。若默认 python 无法启动，优先使用可运行的 Python 3（包括宿主自带解释器）。工具受限时按[50 条指令](resources/motion-prompts.md)查对应阶段与标签，并如实报告实际执行范围。选中提示词不能扩大授权。
 
 > **渐进式加载原则**：不要一次性读取所有参考手册。先根据用户意图锁定对应模式（选型 → 模式 A；反推提示词/拆解参考视频 → 模式 B；纯代码直接出片 → 模式 C），再按需打开对应 `references/*.md` 或运行 `scripts/*.py`。
@@ -104,8 +115,8 @@ python3 scripts/reverse_video_probe.py ref.mp4 -o out/ref --tiles-start 5.0 --ti
 ### 模式 C：本地纯代码自主导演成片 SOP
 当用户希望直接「纯代码制作动画/宣传片/科普视频」或将模式 B 反推的代码镜头落地重做时，严格执行 6 步闭环：
 1. **锁定交付契约**：确认时长、分辨率（`1920×1080` / `1080×1920`）、帧率（`30/60fps`）、有无配乐配音与交付路径，并体检本机 `ffmpeg` / `node` / `python3` / 浏览器与系统字体。
-2. **确定性技术栈选型**：2D 动画/特效/书法排版 → `HTML5 Canvas 2D + Headless Chrome 并行渲染`；数学几何 → `Manim`；Web 组件化演示 → `Remotion` / `HyperFrames`；3D 运镜 → `Three.js / WebGL`（全帧严格由 `frame` 确定性驱动）。
+2. **确定性技术栈选型**。按上方八项工具分工选型。数学推演可用 Manim，专门的画布动效可用 Canvas 2D，已有 HyperFrames 工程可继续使用。写实建模和精细布光可用 Blender。也支持 Python 2D、GLSL 和 C++。按镜头记录实际技术栈并复跑选词，全帧由帧号确定性驱动。
 3. **编排多幕分镜表**：明确起止秒数（或反推的原片 `@帧号`）、景别运镜、特效与音画卡点。
 4. **关键帧视觉自检（强制）**：全量渲染前先抽样输出 8–12 张关键帧 PNG 并逐张看图审片，排查遮挡、字体缺失、比例穿帮与构图出框，修复通过后再全片渲染。
-5. **音画对轨**：无外部素材时用 `Python + NumPy` 程序化合成 48kHz 立体声配乐与帧同步音效（RMS 约 `-14 dBFS`，峰值 `< -0.5 dBFS`）；解说类先出 TTS 音频反推镜头时长。无声、只留原声、禁配乐等明确约束优先于上述默认值。
+5. **音画对轨**：需要程序化声音时优先用 SuperCollider，环境不支持时可用 Python + NumPy 合成 48kHz 立体声配乐与帧同步音效（RMS 约 `-14 dBFS`，峰值 `< -0.5 dBFS`）；解说类先出 TTS 音频反推镜头时长。无声、只留原声、禁配乐等明确约束优先于上述默认值。
 6. **并行渲染与 `ffprobe` 终验**：H.264 (`yuv420p`) + AAC (`256kbps`, `48kHz`) 封装 `+faststart` MP4，必须运行 `ffprobe` 核验全部参数达标后交付。无声任务省略音轨。按确认的规格执行全片解码和审片流程。

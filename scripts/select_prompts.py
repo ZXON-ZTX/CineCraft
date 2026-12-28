@@ -5,6 +5,11 @@ from pathlib import Path
 import re
 import sys
 
+if __package__:
+    from .production import choose_stack, preferred_tools, production
+else:
+    from production import choose_stack, preferred_tools, production
+
 RESOURCES = Path(__file__).resolve().parents[1] / "resources"
 STAGES = "prepare plan make review revise repair status deliver".split()
 
@@ -52,6 +57,7 @@ KEYWORDS = {
 }
 NEG = r"(?:不需要|不允许|不要|禁止|不加|不做|不用|无需|拒绝|无|去掉|禁用|不使用|no |without )\s*"
 BLOCK = {
+    "nano": NEG + r"(?:nvidia\s*)?nano[- ]?code2video",
     "silent": r"全片无声|无音轨|静音版|纯静音|不要任何声音|silent|(?:^|[，,。\s])(?:无声|静音)(?:$|[，,。\s])",
     "ambient": r"只留现场声|仅同期声|仅保留原声|只保留现场声|仅现场声",
     "music": NEG + r"(?:任何)?(?:背景)?(?:音乐|配乐|bgm|music)",
@@ -70,6 +76,10 @@ def prompts():
 
 
 def context(brief):
+    return _context(brief)[:3]
+
+
+def _context(brief):
     style = brief["style"].strip()
     accent = brief.get("accent", "").strip()
     needs = brief["requirements"].strip()
@@ -105,7 +115,7 @@ def context(brief):
         moves = [m for m in moves if m != "pulse"]
     tags -= blocks
     moves = [m for m in dict.fromkeys(moves) if m not in blocks]
-    return tags, moves or ["follow"], blocks
+    return tags, moves or ["follow"], blocks, positive
 
 
 def select(brief, stage):
@@ -123,7 +133,9 @@ def select(brief, stage):
             not isinstance(f, str) or f not in set(KEYWORDS) | set(BLOCK) for f in flags
         ):
             raise ValueError(f"未知的 {key} 标签，见 --tags")
-    tags, moves, blocks = context(brief)
+    tags, moves, blocks, positive = _context(brief)
+    stack = choose_stack(brief, positive, tags, blocks)
+    route = production(brief, stage, positive, stack, blocks)
     if stage == "repair" and not tags.intersection({"error", "black", "lint", "hyperframes"}):
         tags.add("error")
     docs = ["references/15-motion-and-edit.md"]
@@ -131,6 +143,11 @@ def select(brief, stage):
         docs.append("references/16-commercial.md")
     if stage in ("review", "deliver", "repair"):
         docs.append("references/17-review.md")
+    tools = preferred_tools(brief, stage, positive, stack, blocks)
+    if tools:
+        docs.append("references/19-code-video.md")
+    if route:
+        docs.append("references/18-production.md")
     selected = []
     for number, stages, flags, title, action in prompts():
         hits = tags.intersection(flags)
@@ -143,7 +160,9 @@ def select(brief, stage):
     return {"status": "ready", "stage": stage, "style": brief["style"],
             "accent": brief.get("accent", ""), "requirements": brief["requirements"],
             "sound": brief.get("sound", ""), "tags": sorted(tags), "blocked": sorted(blocks),
-            "motion": moves, "read": docs, "prompts": selected}
+            "motion": moves, "read": docs, "prompts": selected,
+            **({"tool_plan": tools} if tools else {}),
+            **({"production": route} if route else {})}
 
 
 CONFIRMATION = "已确认风格与制作需求，请由 CineCraft 按当前阶段自动选用提示词。"

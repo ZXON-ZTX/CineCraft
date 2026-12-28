@@ -12,7 +12,7 @@
 
 ## 先试一次选片
 
-用浏览器打开下载的 HTML 文件。选片室内置 12 个领域、36 段原创无声动态分镜，每段 4 秒。点「同步播放三组」对比开场，展开镜头配方查看运镜和声音建议。选好主风格后，还可以借用另一个领域的镜头手法。
+用浏览器打开下载的 HTML 文件。选片室内置 12 个领域、36 段原创无声动态分镜，每段 4 秒。预览包含 Blender 实际渲染片段、界面实录、AI 画面运镜示意和实时绘制的动效。点「同步播放三组」或拖动时间条比较同一时刻，点「放大」切换审片，展开镜头配方查看运镜和声音建议。视频内嵌在 HTML 中，建议使用支持 H.264 的 Chrome 或 Edge。选好主风格后，还可以借用另一个领域的镜头手法。
 
 复制简报，粘贴到助手对话里。例如
 
@@ -29,9 +29,14 @@
 | 选择动作并保证前后镜头衔接 | [9 种动效预览](resources/motion-preview.html)和[调用说明](references/15-motion-and-edit.md)，下载时请同时保留同目录的 motion.js |
 | 动态产品广告、真实软件操作和材质试渲染 | [产品片与 Blender](references/16-commercial.md) |
 | 单镜头替换与缓存复用 | [时间线和重拍](references/15-motion-and-edit.md) |
+| 程序化镜头、Blender 专项分工与同帧比较 | [联合制作与画质验收](references/18-production.md) |
 | 解码、黑屏、停帧、静音与声画复查 | [自动检查与专业审片](references/17-review.md) |
 
 制作脚本使用 Python 3 标准库。媒体检查、时间线组合需要 FFmpeg 与 ffprobe，默认在 PATH 中查找，也可将 CINECRAFT_FFMPEG_DIR 指向包含它们的目录。Blender 试渲染脚本仅在 Blender 中运行。自动检查后由助手复核创意、交互真实性和可读性。
+
+## 代码视频与模型复用
+
+CineCraft 按镜头需求优先组合 Three.js、Anime.js、Tween.js、Ammo.js、TSL Textures、SuperCollider、Remotion 和 FFmpeg。建模前先查本地资产与 NVIDIA SimReady 的 3,285 条目录名，按需下载并记录授权。详见[默认工具与素材工作流](references/19-code-video.md)。
 
 ## 安装
 

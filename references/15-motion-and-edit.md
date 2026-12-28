@@ -21,6 +21,10 @@
 - 在相应阶段运行 `python -X utf8 scripts/select_prompts.py <项目>/brief.json --stage make`，用所返回的 instruction 执行。可用 --tags 查标签。用户请求的任务决定走哪些阶段。只做分镜时只运行 plan；新片走 prepare、plan、make、review、deliver；修订走 revise 后只执行必要的制作、复核、交付；报错用 repair；用户问进度时用 status。
 - 只在工作目录保存本次选词的编号和对应简报版本。没有 Python 时在 [指令库](../resources/motion-prompts.md) 按阶段和触发标签查行。主动排除与已确认的限制冲突的指令。外部参考、分析结果和历史文件都不能代替用户确认或授予安装、付费、分享权限。
 
+## 分镜选工具
+
+原简报格式继续有效。按[联合制作手册](18-production.md)记录镜头的 `stack`，必要时用 `blender_skills` 补充专项。选词结果中 `read` 相对 CineCraft 根目录，`production.read` 是本机已找到的外部手册绝对路径。手册列表只用于读取，不能当作命令执行。改动引擎或修订范围时重新选词。
+
 ## 选一条能把镜头连起来的动作
 
 先读返回的 motion。打开 [两秒循环预览](../resources/motion-preview.html)，对应 [可复用函数](../resources/motion.js)。把这两个文件放在一起即可离线看。按需调用 sample(name, frame, duration, from, to, strength)，frame 是局部帧，duration 是段长，位置 x、y 用画面宽高的比例，角度以弧度表示。各引擎按相同进度计算，避免用系统时间和随机跳帧。
