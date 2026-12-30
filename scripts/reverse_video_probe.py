@@ -24,7 +24,15 @@ import sys
 
 
 def run_cmd(cmd):
-    proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    executable = shutil.which(cmd[0], path=os.environ.get("CINECRAFT_FFMPEG_DIR"))
+    if not executable:
+        raise SystemExit(f"找不到 {cmd[0]}，请检查 CINECRAFT_FFMPEG_DIR 或 PATH")
+    proc = subprocess.run([executable, *cmd[1:]], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                          encoding="utf-8", errors="replace")
+    if proc.returncode:
+        raise SystemExit(f"{cmd[0]} 执行失败，退出码 {proc.returncode}")
+    if cmd[0] == "ffmpeg" and cmd[-1].endswith(".jpg") and not (os.path.isfile(cmd[-1]) and os.path.getsize(cmd[-1])):
+        raise SystemExit("抽帧失败，未生成可用图像")
     return proc.returncode, proc.stdout, proc.stderr
 
 
@@ -39,14 +47,12 @@ def parse_frac(s: str) -> float:
 
 
 def probe_media(video_path: str) -> dict:
-    code, out, err = run_cmd([
+    _, out, _ = run_cmd([
         "ffprobe", "-v", "error",
         "-show_format", "-show_streams",
         "-of", "json",
         video_path,
     ])
-    if code != 0:
-        raise RuntimeError(f"ffprobe failed: {err}")
     data = json.loads(out)
     fmt = data.get("format", {})
     streams = data.get("streams", [])
@@ -331,6 +337,12 @@ def main():
         print(f"错误：找不到输入视频文件: {args.video}", file=sys.stderr)
         sys.exit(1)
 
+    if (args.tiles_start is None) != (args.tiles_end is None):
+        p.error("高密抽帧的起止时间必须成对提供")
+    if args.tiles_start is not None:
+        duration = probe_media(args.video)["duration"]
+        if not (0 <= args.tiles_start < args.tiles_end <= duration and args.tiles_every > 0):
+            p.error("抽帧范围超过片长或步长无效")
     os.makedirs(args.output, exist_ok=True)
     if args.tiles_start is not None and args.tiles_end is not None:
         tile_out = os.path.join(args.output, f"tiles_{args.tiles_start:.1f}_{args.tiles_end:.1f}.jpg")

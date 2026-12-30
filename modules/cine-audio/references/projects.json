@@ -1,0 +1,110 @@
+{
+  "source": "https://developers.openai.com/zh-Hans/blog/how-to-make-your-3d-worlds-sound-better",
+  "projects": [
+    {
+      "id": "weightless",
+      "name": "Weightless",
+      "match": "空间站|机舱|机械|定时|计时|设备|齿轮|表盘|无人机|马达|飞机|列车|车辆|火车|发动机|镜头组|机器人|电机|train|motor|drone|space station",
+      "url": "https://weightless.openai.chatgpt.site/",
+      "demo": "weightless-drift-1080p60-579adc8ddca46aae",
+      "brief": "从听者移动路线反推多个独立干声。列出每个声源最近距离、进出视野、遮挡和反射变化。试着闭眼判断方向与推力。",
+      "layers": {
+        "tick": [
+          "机械计时器",
+          "齿轮|机械表|计时|钟|滴答|节拍器|tick",
+          "按设定频率交替两种短促金属触点，默认每秒两击。细弱发条声贴近话筒，击间留空；无铃声。"
+        ],
+        "motor": [
+          "冷却液泵",
+          "泵|机械|列车|火车|车辆|电机|引擎|马达|发动机|机舱|train|motor|pump",
+          "持续带载运转，稳定的低音轴心、略有起伏的谐波和轴承细响。起止都在稳态，不做启动、关机或声像移动。"
+        ],
+        "fan": [
+          "Astrobee",
+          "旋翼|风扇|无人机|机器人|推进器|drone|fan|astrobee",
+          "把话筒贴近驱动装置，清楚分辨叶片的高频转动和柔和气流。转速恒定，响度充足，避免录入环境。"
+        ]
+      }
+    },
+    {
+      "id": "gravity",
+      "name": "Afterlight · L’Apesanteur",
+      "match": "重力|升空|悬浮|悬停|落下|冲击|坠落|巨浪|水球|管弦|太空歌剧|爆发|分解|爆炸图|gravity|impact",
+      "url": "https://afterlight-piscine-des-ormes.openai.chatgpt.site/?start=apesanteur",
+      "demo": "afterlight-pool-4a547fe0650c7aef",
+      "brief": "给上升、悬停和坠落分别标帧。让音乐的长音与停顿贴住运动顶点，把撞击前的空隙留给观众，不在音乐里烘焙水声。",
+      "layers": {
+        "score": [
+          "音乐",
+          "管弦|配乐|音乐|bgm|music",
+          "原创纯器乐。宽广立体声，柔和和声缓慢聚拢，低音支撑重量，悬停处延长，留自然换气点再释放，独立于环境和对白。"
+        ],
+        "lift": [
+          "池水升起",
+          "升空|上升|吸起|悬浮|聚合|分离|lift",
+          "从低沉吸力起步，拉伸时音高略升，微小脱离声越来越密，积压的力量在顶点短暂停住。"
+        ],
+        "impact": [
+          "池水落下",
+          "落下|下落|拍击|坠|冲击|碰撞|落地|impact",
+          "第一触点给出有重量的低频瞬态，紧接着是宽频迸散和零星回落。为大空间的反射保留衰减余量。"
+        ]
+      }
+    },
+    {
+      "id": "basin",
+      "name": "Afterlight · Bassin 2",
+      "match": "泳池|水面|潜水|水下|气泡|游泳|水底|入水|水中|场馆|空间混响|水花|underwater|pool|dive",
+      "url": "https://afterlight-piscine-des-ormes.openai.chatgpt.site/?start=basin2",
+      "demo": "afterlight-diving-ae055354bb067185",
+      "brief": "拆分空气层、水下层和穿越瞬态，按耳朵相对水位联动。单独对齐划水、玩具碰撞、广播间歇和浮出换气，空馆的远处活动保持稀疏。",
+      "layers": {
+        "room": [
+          "环境声",
+          "环境|空间|场馆|泳池|空气|水面|ambient|pool",
+          "远处的微弱活动与不规则轻拍，硬表面留下明亮且宽的尾音。保留安静间隙和纵深，没有显眼前景。"
+        ],
+        "dive": [
+          "潜入水下",
+          "入水|潜|水下|气泡|穿越|dive",
+          "穿越界面的一声短促气腔破裂，随即高频收窄，低沉水压包围听者；细泡在耳边短暂滚动后散开。"
+        ]
+      }
+    },
+    {
+      "id": "razorline",
+      "name": "Razorline · Carve",
+      "match": "翼装|风暴|雷|雨|头盔|飞行|山谷|屏息|呼吸|喘|紧张|恐慌|岩拱|释然|暴风|storm|rain|breath|thunder",
+      "url": "https://razorline.openai.chatgpt.site/",
+      "demo": "razorline-carve-00117b83195d9a25",
+      "brief": "将天气、速度和身体反应分轨。危险临近时加快呼吸，穿越前屏息，脱险后以轻呼吸恢复，保留前进速度感。",
+      "layers": {
+        "rain": [
+          "雨点打在头盔上",
+          "雨|头盔|面罩|rain",
+          "听点位于头盔内侧。随机的密集雨滴击打硬质透明面罩，大小与间距自然变化，保持连续雨势，无雷声。"
+        ],
+        "thunder": [
+          "响彻山谷的雷声",
+          "雷|闪电|thunder",
+          "先给清楚的单次锐响，再转为滚动的低频，远处岩壁形成数层有距离差的回响，尾音完整衰减。"
+        ],
+        "panic": [
+          "飞行员开始恐慌",
+          "恐慌|紧张|急促|喘|panic",
+          "一次急吸后跟三次越来越快的短呼吸，节奏断续，带克制的喉部紧张感，独立近录。"
+        ],
+        "hold": [
+          "穿过岩拱前的最后一口气",
+          "屏息|憋气|岩拱|屏住|hold",
+          "急促连续吸气两次，随即突然收住，把后续留空供剪辑延长屏息。"
+        ],
+        "release": [
+          "重见阳光后的最初几次呼吸",
+          "呼吸|释然|放松|脱险|缓气|breath|relief",
+          "轻轻呼气，略停，再短暂用鼻吸气，恢复运动中的自然呼吸，避免长叹和说话。"
+        ]
+      }
+    }
+  ]
+}

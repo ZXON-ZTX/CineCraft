@@ -6,8 +6,10 @@ import re
 import sys
 
 if __package__:
+    from .modules import ROOT, audio_module, resolve
     from .production import choose_stack, preferred_tools, production
 else:
+    from modules import ROOT, audio_module, resolve
     from production import choose_stack, preferred_tools, production
 
 RESOURCES = Path(__file__).resolve().parents[1] / "resources"
@@ -55,7 +57,7 @@ KEYWORDS = {
     "summary": r"交付记录|总结|交付报告", "external": r"外部组件|第三方组件",
     "fresh": r"独立复核|陌生观众", "parallel": r"并行分工|子代理",
 }
-NEG = r"(?:不需要|不允许|不要|禁止|不加|不做|不用|无需|拒绝|无|去掉|禁用|不使用|no |without )\s*"
+NEG = r"(?:不需要|不允许|不要|禁止|不加|不做|不用|无需|拒绝|无(?!人机|人驾驶|重力|线|缝|限|障碍)|去掉|禁用|不使用|no |without )\s*"
 BLOCK = {
     "nano": NEG + r"(?:nvidia\s*)?nano[- ]?code2video",
     "silent": r"全片无声|无音轨|静音版|纯静音|不要任何声音|silent|(?:^|[，,。\s])(?:无声|静音)(?:$|[，,。\s])",
@@ -122,7 +124,8 @@ def select(brief, stage):
     if not isinstance(brief, dict) or stage not in STAGES:
         raise ValueError("请检查简报对象和阶段名称")
     if brief.get("confirmed") is not True:
-        return {"status": "await_confirmation", "prompts": []}
+        audio = audio_module("routing").route(brief, stage, "", set(), set())
+        return {"status": "await_confirmation", "prompts": [], "modules": {"audio": audio}}
     for key in ("style", "requirements", "accent", "sound"):
         value = brief.get(key, "")
         if not isinstance(value, str) or (key in ("style", "requirements") and not value.strip()):
@@ -148,6 +151,16 @@ def select(brief, stage):
         docs.append("references/19-code-video.md")
     if route:
         docs.append("references/18-production.md")
+    modules = resolve(brief, stage, positive, tags, blocks, moves, stack, tools, route)
+    audio = modules["audio"]
+    if audio["mode"] in ("silent", "preserve") or "music" in audio["exclude"]:
+        tags.difference_update({"music", "beat"})
+    if audio["mode"] == "silent":
+        tags.discard("sound")
+    if tools and (audio["mode"] in ("silent", "preserve") or "fx" in audio["exclude"]):
+        tools["preferred"] = [t for t in tools["preferred"] if t != "SuperCollider"]
+    docs.append("modules/cine-audio/SKILL.md")
+    docs.append("references/20-module-check.md")
     selected = []
     for number, stages, flags, title, action in prompts():
         hits = tags.intersection(flags)
@@ -157,7 +170,13 @@ def select(brief, stage):
             continue
         selected.append({"id": number, "title": title, "reason": sorted(hits) or [stage],
                          "instruction": action})
-    return {"status": "ready", "stage": stage, "style": brief["style"],
+    modules["missing"].extend(name for name in docs if not (ROOT / name).is_file())
+    if not selected:
+        modules["missing"].append("prompts:" + stage)
+    if modules["missing"]:
+        modules["status"] = "repair_required"
+    return {"status": "ready" if not modules["missing"] else "repair_required",
+            "modules": modules, "stage": stage, "style": brief["style"],
             "accent": brief.get("accent", ""), "requirements": brief["requirements"],
             "sound": brief.get("sound", ""), "tags": sorted(tags), "blocked": sorted(blocks),
             "motion": moves, "read": docs, "prompts": selected,
@@ -198,7 +217,10 @@ def main():
         parser.error("需要简报文件")
     try:
         raw = sys.stdin.read() if args.brief == "-" else Path(args.brief).read_text(encoding="utf-8-sig")
-        print(json.dumps(select(parse_brief(raw), args.stage), ensure_ascii=False, indent=2))
+        result = select(parse_brief(raw), args.stage)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        if result["status"] == "repair_required":
+            raise SystemExit(1)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
 

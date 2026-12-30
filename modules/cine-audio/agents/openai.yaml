@@ -1,0 +1,4 @@
+interface:
+  display_name: "光影声场 Cine Audio"
+  short_description: "为视频设计分层音效、环境声、对白与配乐，按镜头时间线混音并验收"
+  default_prompt: "使用 $cine-audio，根据画面动作和听者位置设计、生成并检查分轨声音。"

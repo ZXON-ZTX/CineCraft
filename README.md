@@ -38,6 +38,12 @@
 
 CineCraft 按镜头需求优先组合 Three.js、Anime.js、Tween.js、Ammo.js、TSL Textures、SuperCollider、Remotion 和 FFmpeg。建模前先查本地资产与 NVIDIA SimReady 的 3,285 条目录名，按需下载并记录授权。详见[默认工具与素材工作流](references/19-code-video.md)。
 
+## 独立音频技能
+
+[Cine Audio](modules/cine-audio/SKILL.md) 随 CineCraft 一起提供。它把 [OpenAI 的三维声景案例](https://developers.openai.com/zh-Hans/blog/how-to-make-your-3d-worlds-sound-better) 整理为四组场景和十三个分轨模板。可单独将 modules/cine-audio 安装到技能目录，或直接由 CineCraft 调度。离线可用改写版；联网时按选中的模板读取原文。实际音频由助手结合 Sound、用户指定工具或已有素材生成，离线空间混音使用 NumPy 和 FFmpeg。
+
+[联合调用与复查](references/20-module-check.md) 包括参考片探测、素材检索、动效检查、声音计划、分轨混合和最终解码。缺失必需文件或验证失败时先排查并复测。
+
 ## 安装
 
 在终端运行下列命令，任选一种。已下载完整压缩包时，也可以解压后将包含 SKILL.md 的目录改名为 cinecraft，放入对应的技能目录。
